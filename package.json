@@ -1,0 +1,1 @@
+{"devDependencies":{"@types/node":"^22.0.0","typescript":"^5.7.0"},"name":"openapi-contract-breaking-change-analyzer","scripts":{"build":"tsc","demo":"npm run build && node dist/cli.js examples/before.json examples/after.json","test":"npm run build && node --test test/*.test.mjs"},"type":"module","version":"1.0.0"}
