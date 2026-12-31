@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyze } from "../dist/analyzer.js";
+const spec = (props, required=[]) => ({paths:{"/x":{post:{requestBody:{content:{"application/json":{schema:{type:"object",properties:props,required}}}},responses:{"200":{content:{"application/json":{schema:{type:"object",properties:props}}}}}}}}});
+test("removed operation breaking", () => { assert.equal(analyze(spec({id:{type:"string"}}), {paths:{}}).summary.breaking, 1); });
+test("added operation safe minor", () => { assert.equal(analyze({paths:{}}, spec({})).semver, "minor"); });
+test("required request property breaking", () => { assert.ok(analyze(spec({a:{type:"string"}}), spec({a:{type:"string"},b:{type:"string"}}, ["b"])).changes.some(c=>c.kind==="required-property-added")); });
+test("optional request property safe", () => { assert.equal(analyze(spec({}), spec({b:{type:"string"}})).summary.breaking, 0); });
+test("type change breaking", () => { assert.ok(analyze(spec({a:{type:"string"}}), spec({a:{type:"number"}})).summary.breaking >= 1); });
+test("response enum added risky", () => { assert.ok(analyze(spec({s:{type:"string",enum:["a"]}}), spec({s:{type:"string",enum:["a","b"]}})).summary.risky >= 1); });
+test("request enum removed breaking", () => { assert.ok(analyze(spec({s:{type:"string",enum:["a","b"]}}), spec({s:{type:"string",enum:["a"]}})).summary.breaking >= 1); });
+test("no change patch pass", () => { const r = analyze(spec({a:{type:"string"}}), spec({a:{type:"string"}})); assert.equal(r.semver,"patch"); assert.equal(r.gate,"pass"); });
